@@ -28,11 +28,11 @@
 
   /* ---------- nav + full-screen menu ---------- */
   const MENU = [
-    ['index.html', 'Home', 'assets/img/rooms/atmos-theatre-violet-1200.jpg'],
-    ['collection.html', 'Collection', 'assets/img/rooms/stereo-room-1200.jpg'],
-    ['rooms.html', 'Rooms &amp; Films', 'assets/img/rooms/cinema-coffered-1200.jpg'],
-    ['index.html#hear', 'Sound Lab', 'assets/img/rooms/cinema-walnut-1200.jpg'],
-    ['contact.html', 'Visit Us', 'assets/img/rooms/listening-room-lounge-1200.jpg'],
+    ['index.html', 'Home', 'Experience centre, flagships and the Sound Lab', 'assets/img/rooms/atmos-theatre-violet-1200.jpg'],
+    ['collection.html', 'Collection', '20 pieces from McIntosh, Sonus Faber, JVC and more', 'assets/img/rooms/stereo-room-1200.jpg'],
+    ['rooms.html', 'Rooms &amp; Films', 'Home cinemas, listening rooms and showroom films', 'assets/img/rooms/cinema-coffered-1200.jpg'],
+    ['index.html#hear', 'Sound Lab', 'Tap a speaker in the room and hear it', 'assets/img/rooms/cinema-walnut-1200.jpg'],
+    ['contact.html', 'Visit Us', 'Book a private screening in Jayanagar', 'assets/img/rooms/listening-room-lounge-1200.jpg'],
   ];
   const navMount = $('#nav');
   if (navMount) {
@@ -44,18 +44,30 @@
         <div class="nav-right">
           <a class="nav-link" href="collection.html">Collection</a>
           <a class="nav-link" href="contact.html">Book a screening</a>
+          <button class="snd" type="button" data-snd aria-pressed="false" aria-label="Turn site sound on"><span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="snd-lbl" data-snd-lbl>Sound</span></button>
           <a class="cart" href="collection.html" aria-label="Cart, 0 items" data-cart-link>${I.bag}<b data-cart-count>0</b></a>
           <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="lbl">Menu</span><span class="bars" aria-hidden="true"><i></i><i></i></span></button>
         </div>
       </div>
     </header>
     <nav class="menu" id="menu" aria-label="Site menu" aria-hidden="true">
-      <div class="menu-links">
-        ${MENU.map(([h, l], i) => `<a href="${h}" data-img="${i}"${h === here ? ' aria-current="page"' : ''}><sup>0${i + 1}</sup>${l}</a>`).join('')}
-      </div>
-      <div class="menu-side" aria-hidden="true">
-        ${MENU.map(([, , img], i) => `<img src="${img}" alt="" loading="lazy" class="${i === 0 ? 'is-on' : ''}" data-i="${i}">`).join('')}
-        <div class="info"><span>No. 23/887, Tulasi Arcade, 3rd Floor</span><span>28th Main Road, Jayanagar 9th Block, Bangalore 560069</span><a href="tel:+919845615892">+91 98456 15892</a><a href="mailto:soniqhifi@gmail.com">soniqhifi@gmail.com</a></div>
+      <div class="wrap menu-in">
+        <div class="menu-main">
+          <p class="eyebrow">Navigate</p>
+          <ol class="menu-links">
+            ${MENU.map(([h, l, d], i) => `<li><a href="${h}" data-img="${i}"${h === here ? ' aria-current="page"' : ''}><span class="mn">0${i + 1}</span><span class="mt"><strong>${l}</strong><small>${d}</small></span><span class="ma" aria-hidden="true">${I.arrow}</span></a></li>`).join('')}
+          </ol>
+        </div>
+        <aside class="menu-aside">
+          <div class="menu-media" aria-hidden="true">
+            ${MENU.map(([, l, , img], i) => `<figure class="${i === 0 ? 'is-on' : ''}" data-i="${i}"><img src="${img}" alt="" loading="lazy" width="1200" height="675"><figcaption>${l}</figcaption></figure>`).join('')}
+          </div>
+          <div class="menu-contact">
+            <div><h3>Visit</h3><p>No. 23/887, Tulasi Arcade, 3rd Floor,<br>28th Main Road, Jayanagar 9th Block, Bangalore 560069</p></div>
+            <div><h3>Talk to us</h3><p><a href="tel:+919845615892">+91 98456 15892</a><br><a href="mailto:soniqhifi@gmail.com">soniqhifi@gmail.com</a></p></div>
+            <a class="btn btn-amber" href="contact.html">Book a screening ${I.arrow}</a>
+          </div>
+        </aside>
       </div>
     </nav>`;
   }
@@ -66,20 +78,24 @@
     burger.setAttribute('aria-expanded', String(open));
     $('.lbl', burger).textContent = open ? 'Close' : 'Menu';
     document.body.style.overflow = open ? 'hidden' : '';
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     nav.classList.remove('is-hidden');
     if (open) setTimeout(() => $('.menu-links a', menu).focus(), 300);
   };
   if (burger) {
     burger.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+    $$('.menu-contact a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
     $$('.menu-links a', menu).forEach((a) => {
-      a.addEventListener('mouseenter', () => $$('.menu-side img', menu).forEach((im) => im.classList.toggle('is-on', im.dataset.i === a.dataset.img)));
+      const show = () => $$('.menu-media figure', menu).forEach((f) => f.classList.toggle('is-on', f.dataset.i === a.dataset.img));
+      a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
       a.addEventListener('click', () => setMenu(false));
     });
     document.addEventListener('keydown', (e) => {
       if (!menu.classList.contains('is-open')) return;
       if (e.key === 'Escape') { setMenu(false); burger.focus(); }
       if (e.key === 'Tab') {
-        const f = [burger, ...$$('.menu-links a', menu)];
+        const f = [burger, ...$$('a[href], button', menu)];
         const i = f.indexOf(document.activeElement);
         if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -251,7 +267,7 @@
       if (sort.value === 'low') list = list.slice().sort((a, b) => a.price - b.price);
       if (sort.value === 'high') list = list.slice().sort((a, b) => b.price - a.price);
       count.textContent = `${list.length} of ${P.length}`;
-      grid.innerHTML = list.length ? list.map((p, i) => card(p, i, i === 0 && list.length > 4 ? 'wide' : '')).join('') : '<p class="empty">Nothing here yet. <button class="link" type="button" data-reset>Show everything</button></p>';
+      grid.innerHTML = list.length ? list.map((p, i) => card(p, i)).join('') : '<p class="empty">Nothing here yet. <button class="link" type="button" data-reset>Show everything</button></p>';
     }
     fbox.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; $$('[data-cat]', fbox).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
     bbox.addEventListener('click', (e) => { const b = e.target.closest('[data-brand]'); if (!b) return; brand = b.dataset.brand; $$('[data-brand]', bbox).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); render(); });
@@ -268,9 +284,10 @@
       const p = P.find((x) => x.id === id); if (!p) return;
       opener = el || null;
       pd.innerHTML = `
+        <div class="pd-panel">
+        <button class="pd-close" type="button" data-pd-close aria-label="Close product details"><span class="c">${I.x}</span></button>
         <div class="pd-media"><span class="shadow" aria-hidden="true"></span><img src="${p.img}" alt="${esc(p.brand)} ${esc(p.name)}"></div>
         <div class="pd-body">
-          <button class="pd-close" type="button" data-pd-close>Close <span class="c">${I.x}</span></button>
           <span class="eyebrow">${esc(p.brand)} · ${esc(p.catLabel)}</span>
           <h2 class="head" id="pd-title">${esc(p.name)}</h2>
           <p class="lead">${esc(p.desc)}</p>
@@ -282,6 +299,7 @@
             ${p.preset ? `<button class="btn btn-line" type="button" data-audition="${p.preset}" data-title="${esc(p.brand + ' ' + p.name)}">${I.vol} Audition</button>` : ''}
             <a class="btn btn-line" href="contact.html">Book a demo</a>
           </div>
+        </div>
         </div>`;
       pd.hidden = false; document.body.style.overflow = 'hidden';
       $('[data-pd-close]', pd).focus();
@@ -293,6 +311,7 @@
       if (opener) opener.focus();
     };
     document.addEventListener('click', (e) => {
+      if (e.target === pd) { close(); return; }
       const o = e.target.closest('[data-open]');
       if (o) { e.preventDefault(); open(o.dataset.open, o); }
       if (e.target.closest('[data-pd-close]')) close();
@@ -421,7 +440,7 @@
     st.setProperty('--copy', c.toFixed(3));
     st.setProperty('--shade', clamp01((p - .4) / .3).toFixed(3));
     const copy = $('.xhero-copy', xh); if (copy) copy.classList.toggle('is-live', c > .6);
-    $('.xhero-title', xh).style.opacity = (1 - clamp01((p - .35) / .25)).toFixed(3);
+    const ttl = $('.xhero-title', xh); if (ttl) ttl.style.opacity = (1 - clamp01((p - .35) / .25)).toFixed(3);
   }
 
   // 3 · Scroll word reveal
@@ -570,12 +589,15 @@
     const field = $('[data-sphere-field]', sph), origin = $('[data-sphere-origin]', sph), copy = $('[data-sphere-copy]', sph);
     const preview = $('[data-sphere-preview]', sph);
     const ROWS = 9, FOV = 47, FILL = 0.88, SPEED = 1.3, BOOST = 2.5;
+    // preload every tile photo once: lazy images inside hidden/3D-rotated tiles never load
+    tiles.forEach((tile) => { const im = new Image(); im.decoding = 'async'; im.src = tile.src; });
 
     function layout(W, H, safe, nImg) {
       const F = Math.max(W, H * 1.2, 560) / 2 / Math.tan(clamp(25, FOV, 65) * RAD);
       const span = 2 * Math.atan(Math.sqrt(W * H) / 2 / F);
       const l = clamp(0.7, Math.sqrt(W * H) / 1138, 1);
-      const d = (span / clamp(2, ROWS * l, 16)) * 1.06;
+      const rows = W < 1100 ? 13 : W < 1600 ? 11.5 : ROWS;
+      const d = (span / clamp(2, rows * l, 16)) * 1.06;
       const c = clamp(0.4, FILL, 0.9);
       const u = (safe.y1 - safe.y0) / 2;
       const pp = Math.max(8, H / 2 - u);
@@ -617,7 +639,7 @@
       const r = sph.getBoundingClientRect(), c = copy.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2, mg = r.width < 768 ? 11 : 16;
       lay = layout(r.width, r.height, { x0: c.left - cx - mg, y0: c.top - cy - mg, x1: c.right - cx + mg, y1: c.bottom - cy + mg }, tiles.length);
-      origin.innerHTML = lay.lat.map((_, i) => { const t = tiles[lay.img[i]]; return `<div class="sphere-tile${t.product ? ' is-product' : ''}" data-tile="${i}" style="width:${lay.w}px;height:${lay.h}px;left:${-lay.w / 2}px;top:${-lay.h / 2}px"><img src="${t.src}" alt="" draggable="false" decoding="async" loading="lazy"></div>`; }).join('');
+      origin.innerHTML = lay.lat.map((_, i) => { const t = tiles[lay.img[i]]; return `<div class="sphere-tile${t.product ? ' is-product' : ''}" data-tile="${i}" style="width:${lay.w}px;height:${lay.h}px;left:${-lay.w / 2}px;top:${-lay.h / 2}px"><img src="${t.src}" alt="" draggable="false" decoding="async" loading="eager"></div>`; }).join('');
       els = $$('.sphere-tile', origin);
       field.style.perspective = `${lay.F}px`;
       field.classList.add('is-ready');
@@ -696,7 +718,7 @@
     ring.innerHTML = items.map((pr, i) => `
       <div class="cg-item" data-i="${i}">
         <a class="cg-card" href="collection.html?p=${pr.id}" data-open="${pr.id}" aria-label="${esc(pr.brand)} ${esc(pr.name)}, ${inr(pr.price)}">
-          <div class="plinth"><span class="shadow" aria-hidden="true"></span><img src="${pr.img}" alt="" loading="lazy" width="363" height="365"></div>
+          <div class="plinth"><span class="shadow" aria-hidden="true"></span><img src="${pr.img}" alt="" loading="eager" decoding="async" width="363" height="365"></div>
           <div class="cg-card-body"><span class="b">${esc(pr.brand)}</span><span class="n">${esc(pr.name)}</span><span class="p num">${inr(pr.price)}</span></div>
         </a>
       </div>`).join('');
@@ -704,10 +726,10 @@
     let radius = 400, rot = 0, scrollRot = 0, auto = 0, lastScroll = 0, front = -1;
     function sizeCg() {
       const small = innerWidth < 640;
-      const cw = small ? 190 : Math.min(260, Math.max(210, innerWidth * .17));
+      const cw = small ? 220 : Math.min(320, Math.max(250, innerWidth * .2));
       const ch = cw * 1.32;
       const avail = scene.clientHeight;
-      const s = Math.min(1, avail / (ch * 1.15));
+      const s = Math.min(1, (avail * .97) / ch);
       ring.style.setProperty('--cw', `${cw * s}px`); ring.style.setProperty('--ch', `${ch * s}px`);
       radius = (cw * s * items.length * 1.12) / TAU2;
     }
@@ -718,7 +740,7 @@
       const pr = items[i];
       $('[data-cg-brand]', cgEl).textContent = `${pr.brand} · ${pr.catLabel}`;
       $('[data-cg-name]', cgEl).textContent = pr.name;
-      $('[data-cg-price]', cgEl).innerHTML = `${pr.was ? `<s style="font-size:.8rem;margin-right:.4rem;color:var(--on-bone-muted)">${inr(pr.was)}</s>` : ''}${inr(pr.price)}`;
+      $('[data-cg-price]', cgEl).innerHTML = `${pr.was ? `<s style="font-size:.8rem;margin-right:.4rem;color:var(--text-dim)">${inr(pr.was)}</s>` : ''}${inr(pr.price)}`;
       const v = $('[data-cg-view]', cgEl); v.href = `collection.html?p=${pr.id}`; v.dataset.open = pr.id;
     }
     let cgVisible = false;
@@ -728,7 +750,8 @@
         scrollRot = progressOf(cgEl) * 360;
         if (!reduce && now - lastScroll > 150) auto += 0.02;
         rot = -(scrollRot + auto);
-        ring.style.transform = `rotateY(${rot}deg)`;
+        // pull the ring back by its radius so the front card renders at true size (no perspective blow-up)
+        ring.style.transform = `translateZ(${-radius}px) rotateY(${rot}deg)`;
         let best = 0, bestA = 999;
         itemEls.forEach((el, i) => {
           const a = i * per;
@@ -747,16 +770,155 @@
     setFront(0);
   }
 
-  /* ---------- How we work · progress steps ---------- */
+  /* ---------- How we work · scroll-linked staggered reveal ---------- */
   const stepsEl = $('[data-steps]');
   if (stepsEl) {
     const cards = $$('.step-card', stepsEl);
-    const upd = () => {
-      let on = 0;
-      cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const ok = reduce || r.top < innerHeight * .78; c.classList.toggle('is-on', ok); if (ok) on = i + 1; });
-      stepsEl.style.setProperty('--sp', (on / cards.length).toFixed(3));
+    const c01 = (v) => Math.min(1, Math.max(0, v));
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+    let ticking2 = false;
+    const update = () => {
+      ticking2 = false;
+      if (reduce) { stepsEl.style.setProperty('--sp', 1); cards.forEach((c) => { c.style.setProperty('--cp', 1); c.classList.add('is-lit'); }); return; }
+      const r = stepsEl.getBoundingClientRect(), vh = innerHeight;
+      // 0 when the row's top reaches 92% of the viewport, 1 when it reaches 38%
+      const p = c01((vh * .92 - r.top) / (vh * .54));
+      stepsEl.style.setProperty('--sp', easeOut(p).toFixed(4));
+      const n = cards.length, span = .55, step = (1 - span) / Math.max(1, n - 1);
+      cards.forEach((c, i) => {
+        const cp = easeOut(c01((p - i * step) / span));
+        c.style.setProperty('--cp', cp.toFixed(4));
+        c.classList.toggle('is-lit', cp > .85);
+      });
     };
-    addEventListener('scroll', upd, { passive: true }); upd();
+    const req = () => { if (!ticking2) { ticking2 = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true });
+    addEventListener('resize', req);
+    update();
   }
+
+  /* =========================================================
+     Footer (all pages)
+     ========================================================= */
+  const mainEl = $('#main');
+  if (mainEl && !$('.foot')) {
+    const yr = new Date().getFullYear();
+    const ARR = I.arrow;
+    mainEl.insertAdjacentHTML('afterend', `
+    <footer class="foot" aria-labelledby="foot-h">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="AUDIUNIQ HiFi home">AUDIUNIQ<i aria-hidden="true"></i><small>HiFi</small></a>
+            <p>Home cinema, high-end audio and automation for living rooms, home offices and auditoriums. Soniq HiFi Experience Centre, Bangalore.</p>
+          </div>
+          <nav aria-label="Footer: explore"><h3>Explore</h3><ul>
+            <li><a href="index.html">Home</a></li><li><a href="collection.html">Collection</a></li>
+            <li><a href="rooms.html">Rooms &amp; Films</a></li><li><a href="index.html#hear">Sound Lab</a></li><li><a href="contact.html">Visit Us</a></li></ul></nav>
+          <nav aria-label="Footer: collection"><h3>Collection</h3><ul>
+            <li><a href="collection.html?cat=speakers">Speakers</a></li><li><a href="collection.html?cat=amplifiers">Amplifiers</a></li>
+            <li><a href="collection.html?cat=receivers">AV Receivers</a></li><li><a href="collection.html?cat=projectors">Projectors</a></li></ul></nav>
+          <div><h3>Visit</h3>
+            <address>No. 23/887, Tulasi Arcade, 3rd Floor,<br>28th Main Road, Jayanagar 9th Block,<br>Bangalore 560069</address>
+            <a class="link" href="https://www.google.com/maps/search/?api=1&query=Tulasi+Arcade+28th+Main+Road+Jayanagar+9th+Block+Bangalore" target="_blank" rel="noopener">Get directions ${ARR}</a>
+          </div>
+          <div><h3>Contact</h3>
+            <a class="foot-big" href="tel:+919845615892">+91 98456 15892</a>
+            <a class="foot-big" href="mailto:soniqhifi@gmail.com">soniqhifi@gmail.com</a>
+          </div>
+        </div>
+        <p class="foot-word" aria-hidden="true">AUDIUNIQ</p>
+        <div class="foot-bar">
+          <span>© ${yr} AUDIUNIQ HiFi. All rights reserved.</span>
+          <span>Website designed &amp; developed by Idontblabber</span>
+          <button class="foot-top" type="button" data-top>Back to top <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+        </div>
+      </div>
+    </footer>`);
+    $('[data-top]').addEventListener('click', () => { scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); const s0 = $('.skip'); if (s0) s0.focus(); });
+  }
+
+  /* =========================================================
+     Site sound: ambient soundtrack + subtle UI sounds
+     On by default; browsers only allow audio after the first
+     click/tap/key, so it starts on the visitor's first interaction.
+     ========================================================= */
+  const sndBtn = $('[data-snd]');
+  if (sndBtn) {
+    const KEY = 'aq2-sound';
+    let want = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } })();
+    let started = false, ducked = false, actx = null;
+    const amb = new Audio('assets/video/soniq-atmos.mp4');
+    amb.loop = true; amb.preload = 'none'; amb.volume = 0;
+    let fadeT;
+    const fadeTo = (v, ms = 900) => {
+      clearInterval(fadeT);
+      const from = amb.volume, t0 = performance.now();
+      if (v > 0 && amb.paused) amb.play().catch(() => {});
+      fadeT = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        amb.volume = Math.max(0, Math.min(1, from + (v - from) * k));
+        if (k >= 1) { clearInterval(fadeT); if (v === 0) amb.pause(); }
+      }, 30);
+    };
+    const AMB_VOL = 0.32;
+    const paint = () => {
+      const on = want && started;
+      sndBtn.setAttribute('aria-pressed', String(want));
+      sndBtn.setAttribute('aria-label', want ? 'Turn site sound off' : 'Turn site sound on');
+      sndBtn.classList.toggle('is-on', on && !ducked);
+      $('[data-snd-lbl]').textContent = want ? (started ? 'Sound on' : 'Tap for sound') : 'Sound off';
+    };
+    const apply = () => { if (want && started && !ducked) fadeTo(AMB_VOL); else fadeTo(0, 500); paint(); };
+    const ensureCtx = () => { if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); } if (actx && actx.state === 'suspended') actx.resume(); return actx; };
+    const blip = (freq, dur, vol) => {
+      if (!want || !started) return;
+      const c = ensureCtx(); if (!c) return;
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * .6, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+    };
+    const start = () => {
+      if (started) return;
+      started = true; ensureCtx(); apply();
+      ['pointerdown', 'keydown', 'touchend'].forEach((ev) => removeEventListener(ev, start, true));
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach((ev) => addEventListener(ev, start, true));
+    sndBtn.addEventListener('click', () => {
+      want = !want; started = true;
+      try { localStorage.setItem(KEY, want ? 'on' : 'off'); } catch (e) { /* storage blocked */ }
+      apply();
+      if (want) blip(880, .12, .05);
+      toast(want ? 'Sound on' : 'Sound off');
+    });
+    // subtle UI sounds
+    if (fine) document.addEventListener('pointerover', (e) => {
+      const t = e.target.closest('a, button, [data-tile]');
+      if (t && !t.contains(e.relatedTarget)) blip(1600, .05, .012);
+    });
+    document.addEventListener('click', (e) => { if (e.target.closest('a, button') && !e.target.closest('[data-snd]')) blip(520, .09, .03); });
+    // duck the soundtrack while other audio plays
+    const duck = (on) => { ducked = on; apply(); };
+    if (window.SoundLab) window.SoundLab.engine.on((k) => duck(!!k));
+    const watchMedia = (v) => {
+      v.addEventListener('volumechange', () => duck(!v.muted && !v.paused));
+      v.addEventListener('play', () => { if (!v.muted) duck(true); });
+      v.addEventListener('pause', () => { if (!v.muted) duck(false); });
+    };
+    $$('video[data-reel]').forEach(watchMedia);
+    new MutationObserver(() => $$('.lb-media video:not([data-watched])').forEach((v) => { v.dataset.watched = '1'; watchMedia(v); v.addEventListener('emptied', () => duck(false)); }))
+      .observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) amb.pause(); else apply(); });
+    paint();
+  }
+
+  /* loop a video before its closing title card */
+  $$('video[data-loop-end]').forEach((v) => {
+    const end = parseFloat(v.dataset.loopEnd), st = parseFloat(v.dataset.loopStart || '0.2');
+    const jump = () => { try { v.currentTime = st; } catch (e) { /* not seekable yet */ } };
+    if (v.readyState >= 1) jump(); else v.addEventListener('loadedmetadata', jump, { once: true });
+    v.addEventListener('timeupdate', () => { if (v.currentTime >= end || v.currentTime < st - 0.3) { jump(); v.play().catch(() => {}); } });
+  });
   sizeHS(); frame();
 })();
