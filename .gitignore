@@ -1,0 +1,6 @@
+# Only Design Two goes to GitHub.
+# Ignore everything at the top level of this folder…
+/*
+# …except the Design Two site and this file.
+!/website-design-2/
+!/.gitignore

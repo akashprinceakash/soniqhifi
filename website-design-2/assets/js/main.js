@@ -143,7 +143,10 @@
     tick = false;
     const y = scrollY, vh = innerHeight;
     if (nav) {
-      nav.classList.toggle('is-solid', y > 30);
+      const heroEl = document.querySelector('[data-xhero]');
+      const overHero = !!heroEl && y < heroEl.offsetTop + heroEl.offsetHeight - nav.offsetHeight;
+      nav.classList.toggle('on-hero', overHero);
+      nav.classList.toggle('is-solid', y > 30 && !overHero);
       nav.classList.toggle('is-hidden', y > lastY && y > 500 && !menu.classList.contains('is-open'));
     }
     lastY = y;
